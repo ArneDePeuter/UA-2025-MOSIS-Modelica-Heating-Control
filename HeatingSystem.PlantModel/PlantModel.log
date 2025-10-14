@@ -1,0 +1,9 @@
+<p>/home/arne/code/repos/school/mosis/assignment1/HeatingSystem.PlantModel/PlantModel -port=36155 -logFormat=xmltcp -override=startTime=0,stopTime=10800,stepSize=1,tolerance=1e-06,solver=dassl,outputFormat=mat,variableFilter=.* -r=/home/arne/code/repos/school/mosis/assignment1/HeatingSystem.PlantModel/PlantModel_res.mat -w -lv=LOG_STDOUT,LOG_ASSERT,LOG_STATS -inputPath=/home/arne/code/repos/school/mosis/assignment1/HeatingSystem.PlantModel -outputPath=/home/arne/code/repos/school/mosis/assignment1/HeatingSystem.PlantModel</p>
+LOG_ASSERT		| warning	 | <p>The following assertion has been violated at time 0.000000 ((inlet_pipe.flowModel.m_flows[1] &gt;= 0.0 and inlet_pipe.flowModel.m_flows[1] &lt;= 1e5)) --&gt; "Variable violating min/max constraint: 0.0 &lt;= inlet_pipe.flowModel.m_flows[1] &lt;= 1e5, has value: -82.7891"</p>
+LOG_SUCCESS		| info	 | <p>The initialization finished successfully with 3 homotopy steps.</p>
+LOG_ASSERT		| info	 | <p>The following assertion has been violated at time 6453.247425 ((tank.level &lt;= tank.fluidLevel_max)) --&gt; "Vessel is overflowing (fluidLevel &gt; fluidLevel_max = 3)"</p>
+LOG_ASSERT		| info	 | <p>The following assertion has been violated at time 6453.247425 ((tank.level &lt;= tank.fluidLevel_max)) --&gt; "Vessel is overflowing (fluidLevel &gt; fluidLevel_max = 3)"</p>
+LOG_ASSERT		| info	 | <p>The following assertion has been violated at time 6453.247425 ((tank.level &lt;= tank.fluidLevel_max)) --&gt; "Vessel is overflowing (fluidLevel &gt; fluidLevel_max = 3)"</p>
+LOG_ASSERT		| info	 | <p>Found event, previous asserts are ignored.</p>
+LOG_ASSERT		| info	 | <p>The following assertion has been violated at time 6454.000000 ((tank.level &lt;= tank.fluidLevel_max)) --&gt; "Vessel is overflowing (fluidLevel &gt; fluidLevel_max = 3.00018)"</p>
+LOG_ASSERT		| error	 | <p>No event found, but assert was triggered. Throwing now!</p>

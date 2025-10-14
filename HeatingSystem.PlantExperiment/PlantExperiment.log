@@ -1,0 +1,26 @@
+<p>/home/arne/code/repos/school/mosis/assignment1/HeatingSystem.PlantExperiment/PlantExperiment -port=43611 -logFormat=xmltcp -override=startTime=0,stopTime=86400,stepSize=60,tolerance=1e-06,solver=dassl,outputFormat=mat,variableFilter=.* -r=/home/arne/code/repos/school/mosis/assignment1/HeatingSystem.PlantExperiment/PlantExperiment_res.mat -lv=LOG_STDOUT,LOG_ASSERT,LOG_STATS -inputPath=/home/arne/code/repos/school/mosis/assignment1/HeatingSystem.PlantExperiment -outputPath=/home/arne/code/repos/school/mosis/assignment1/HeatingSystem.PlantExperiment</p>
+LOG_SUCCESS		| info	 | <p>The initialization finished successfully without homotopy method.</p>
+LOG_STATS		| info	 | <p>### STATISTICS ###</p>
+|		| |	 | | <p>timer</p>
+|		| |	 | | | <p>  0.00243033s          reading init.xml</p>
+|		| |	 | | | <p>  0.00023046s          reading info.xml</p>
+|		| |	 | | | <p> 0.000212673s [  0.2%] pre-initialization</p>
+|		| |	 | | | <p> 0.000312149s [  0.2%] initialization</p>
+|		| |	 | | | <p>  7.1316e-05s [  0.1%] steps</p>
+|		| |	 | | | <p> 0.000756506s [  0.6%] solver (excl. callbacks)</p>
+|		| |	 | | | <p>  0.00136345s [  1.0%] creating output-file</p>
+|		| |	 | | | <p>   0.0608923s [ 44.7%] event-handling</p>
+|		| |	 | | | <p>  0.00488672s [  3.6%] overhead</p>
+|		| |	 | | | <p>   0.0678625s [ 49.8%] simulation</p>
+|		| |	 | | | <p>    0.136358s [100.0%] total</p>
+|		| |	 | | <p>events</p>
+|		| |	 | | | <p>    0 state events</p>
+|		| |	 | | | <p>    0 time events</p>
+|		| |	 | | <p>solver: dassl</p>
+|		| |	 | | | <p>   39 steps taken</p>
+|		| |	 | | | <p>   49 calls of functionODE</p>
+|		| |	 | | | <p>   18 evaluations of jacobian</p>
+|		| |	 | | | <p>    1 error test failures</p>
+|		| |	 | | | <p>    0 convergence test failures</p>
+|		| |	 | | | <p>0.000410502s time of jacobian evaluation</p>
+LOG_SUCCESS		| info	 | <p>The simulation finished successfully.</p>

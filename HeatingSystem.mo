@@ -51,10 +51,16 @@ package HeatingSystem
       Placement(transformation(origin = {133, 176}, extent = {{-10, -10}, {10, 10}})));
   Modelica.Blocks.Sources.Constant const(k = 450) annotation(
       Placement(transformation(origin = {105, 176}, extent = {{-10, -10}, {10, 10}})));
-  Modelica.Electrical.Analog.Basic.Resistor resistor(useHeatPort = true) annotation(
+  Modelica.Electrical.Analog.Basic.Resistor resistor(useHeatPort = true, R(displayUnit = "mOhm") = 0.2) annotation(
       Placement(transformation(origin = {107, 134}, extent = {{-10, -10}, {10, 10}})));
-  Modelica.Thermal.HeatTransfer.Components.ThermalConductor thermalConductor annotation(
-      Placement(transformation(origin = {-34, 180}, extent = {{-10, -10}, {10, 10}})));
+  Modelica.Thermal.HeatTransfer.Components.ThermalConductor thermalConductor(G = 5963)  annotation(
+      Placement(transformation(origin = {-44, 140}, extent = {{10, -10}, {-10, 10}}, rotation = -0)));
+  Modelica.Thermal.HeatTransfer.Sources.FixedTemperature fixedTemperature(T = system.T_ambient)  annotation(
+      Placement(transformation(origin = {-78, 140}, extent = {{-10, -10}, {10, 10}})));
+  Modelica.Electrical.Analog.Basic.Ground ground annotation(
+      Placement(transformation(origin = {182, 132}, extent = {{-10, -10}, {10, 10}})));
+  Modelica.Thermal.HeatTransfer.Sensors.TemperatureSensor temperatureSensor annotation(
+      Placement(transformation(origin = {-44, 100}, extent = {{10, -10}, {-10, 10}}, rotation = -0)));
   equation
     connect(voltage_limiter.y, voltage_source.v) annotation(
       Line(points = {{144, 176}, {149, 176}, {149, 158}}, color = {0, 0, 127}));
@@ -64,10 +70,16 @@ package HeatingSystem
       Line(points = {{159, 146}, {171, 146}, {171, 134}, {117, 134}}, color = {0, 0, 255}));
     connect(resistor.p, voltage_source.p) annotation(
       Line(points = {{97, 134}, {87, 134}, {87, 146}, {139, 146}}, color = {0, 0, 255}));
-  connect(resistor.heatPort, tank.heatPort) annotation(
-      Line(points = {{108, 124}, {2, 124}, {2, 164}, {18, 164}}, color = {191, 0, 0}));
   connect(tank.heatPort, thermalConductor.port_a) annotation(
-      Line(points = {{18, 164}, {-50, 164}, {-50, 180}, {-44, 180}}, color = {191, 0, 0}));
+      Line(points = {{18, 164}, {-16, 164}, {-16, 140}, {-34, 140}}, color = {191, 0, 0}));
+  connect(fixedTemperature.port, thermalConductor.port_b) annotation(
+      Line(points = {{-68, 140}, {-54, 140}}, color = {191, 0, 0}));
+  connect(resistor.heatPort, tank.heatPort) annotation(
+      Line(points = {{108, 124}, {12, 124}, {12, 161.625}, {18, 161.625}, {18, 164}}, color = {191, 0, 0}));
+  connect(voltage_source.n, ground.p) annotation(
+      Line(points = {{160, 146}, {182, 146}, {182, 142}}, color = {0, 0, 255}));
+  connect(temperatureSensor.port, tank.heatPort) annotation(
+      Line(points = {{-34, 100}, {18, 100}, {18, 164}}, color = {191, 0, 0}));
   annotation(
       Diagram(coordinateSystem(extent = {{-100, -100}, {200, 200}})),
       Icon(coordinateSystem(extent = {{-100, -100}, {200, 200}})));

@@ -1,19 +1,25 @@
-import os
+from pathlib import Path
+import subprocess
+from typing import Any, Mapping
 from scipy import io
-from typing import Any
 from matplotlib import pyplot
+from tqdm import tqdm
 
-def simulate(executable_folder: str, executable_name: str, parameters: dict) -> (Any | dict):
-    cur_dir = os.getcwd()
-    os.chdir(executable_folder)
-    simulationCommand = f"./{executable_name} -override "
-    simulationCommand += ', '.join([f"{key}={value}" for key, value in parameters.items()])
-    print(simulationCommand)
-    os.system(simulationCommand)
-    matFileName = executable_name + '_res.mat'
-    mat = io.loadmat(matFileName)
-    os.chdir(cur_dir)
-    return mat
+def simulate(executable_folder: str, executable_name: str, parameters: Mapping[str, Any]) -> dict:
+    exe_dir = Path(executable_folder).resolve()
+
+    override_arg = ",".join(f"{k}={v}" for k, v in parameters.items())
+    
+    subprocess.run(
+        [f"./{executable_name}", "-override", override_arg],
+        cwd=str(exe_dir),
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        check=True
+    )
+
+    mat_path = exe_dir / f"{executable_name}_res.mat"
+    return io.loadmat(str(mat_path))
 
 def read_mat(data_mat):
     names = [''] * len(data_mat['name'][0])
@@ -68,21 +74,44 @@ def read_csv_data(file_name):
 def sse(actual, simulated):
     return sum((a - p) ** 2 for a, p in zip(actual, simulated))
 
-if __name__ == "__main__":
-    mat_data = simulate(
-        executable_folder="../../executables/HeatingSystem.PlantExperiment", 
-        executable_name="PlantExperiment",
-        parameters={
-            "thermalConductor.G": 6000
-        })
-    names, data = read_mat(mat_data)
-    ref_names, ref_data = read_csv_data("calibration_data.csv")
+def get_experiment_error(g: int, calibration_data: list[int]) -> float:
+    names, data = run_experiment(g)
+    sim_tank_temp = data[names.index('tank.heatTransfer.states[1].T')]
+    error = sse(calibration_data, sim_tank_temp)
+    return error
 
-    # plot tank temperature vs time from simulation with reference data
+def run_experiment(g: int):
+    mat_data = simulate(
+        executable_folder="HeatingSystem.PlantExperiment",
+        executable_name="PlantExperiment",
+        parameters={"thermalConductor.G": g}
+    )
+    names, data = read_mat(mat_data)
+    return names, data
+
+def plot_experiment(experiment_data, reference_data, filename="comparison_plot.png"):
+    names, data = experiment_data
+    ref_names, ref_data = reference_data
     pyplot.figure()
-    pyplot.plot(data[names.index('time')], data[names.index('tank.heatTransfer.states[1].T')], label='Simulation')
     pyplot.plot(ref_data[ref_names.index('time')], ref_data[ref_names.index('T')], label='Reference', linestyle='--')
-    pyplot.xlabel('Time (ms)')
+    pyplot.plot(data[names.index('time')], data[names.index('tank.heatTransfer.states[1].T')], label='Simulation')
+    pyplot.xlabel('Time (s)')
     pyplot.ylabel('Tank Temperature (K)')
     pyplot.legend()
-    pyplot.savefig("comparison_plot.png")
+    pyplot.savefig(filename)
+
+if __name__ == "__main__":
+    ref_names, ref_data = read_csv_data("calibration_data.csv")
+    ref_temp = ref_data[ref_names.index('T')]
+
+    start = 2500
+    end = 7500
+    # best_g = min(tqdm(range(start, end + 1)), key=lambda g: get_experiment_error(g, ref_temp))
+    best_g = 5963
+    print(f"Best G found: {best_g}")
+
+    names, data = run_experiment(best_g)
+
+    print(f"SSE: {get_experiment_error(best_g, ref_temp)}")
+
+    plot_experiment((names, data), (ref_names, ref_data), filename=f"comparison_{best_g}.png")
