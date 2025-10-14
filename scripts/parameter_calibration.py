@@ -53,13 +53,6 @@ def read_mat(data_mat):
     # Return the names of variables, and their corresponding values
     return [names,data]
 
-def open_plot_data(xdata, ydata, xLabel, yLabel):
-    figure, axis = pyplot.subplots()
-    axis.plot(xdata, ydata)
-    pyplot.xlabel(xLabel)
-    pyplot.ylabel(yLabel)
-    pyplot.savefig("plot.png")
-
 def read_csv_data(file_name):
     with open(file_name, 'r') as f:
         lines = f.readlines()
@@ -71,47 +64,41 @@ def read_csv_data(file_name):
             data[i].append(float(value))
     return names, data
 
-def sse(actual, simulated):
-    return sum((a - p) ** 2 for a, p in zip(actual, simulated))
+def sse(experiment, calibration):
+    return sum((e - c) ** 2 for e, c in zip(experiment, calibration))
 
-def get_experiment_error(g: int, calibration_data: list[int]) -> float:
-    names, data = run_experiment(g)
-    sim_tank_temp = data[names.index('tank.heatTransfer.states[1].T')]
-    error = sse(calibration_data, sim_tank_temp)
-    return error
+def plot_experiment(time, experiment_temps, calibration_temps, filename="comparison_plot.png"):
+    pyplot.figure()
+    pyplot.plot(time, calibration_temps, label='Calibration', linestyle='--')
+    pyplot.plot(time, experiment_temps, label='Simulation')
+    pyplot.xlabel('Time (s)')
+    pyplot.ylabel('Temperature (K)')
+    pyplot.legend()
+    pyplot.savefig(filename)
 
-def run_experiment(g: int):
+def get_temperatures(g):
     mat_data = simulate(
         executable_folder="../model_executables/HeatingSystem.PlantExperiment",
         executable_name="PlantExperiment",
         parameters={"thermalConductor.G": g}
     )
     names, data = read_mat(mat_data)
-    return names, data
+    return data[names.index('tank.heatTransfer.states[1].T')]
 
-def plot_experiment(experiment_data, reference_data, filename="comparison_plot.png"):
-    names, data = experiment_data
-    ref_names, ref_data = reference_data
-    pyplot.figure()
-    pyplot.plot(ref_data[ref_names.index('time')], ref_data[ref_names.index('T')], label='Reference', linestyle='--')
-    pyplot.plot(data[names.index('time')], data[names.index('tank.heatTransfer.states[1].T')], label='Simulation')
-    pyplot.xlabel('Time (s)')
-    pyplot.ylabel('Tank Temperature (K)')
-    pyplot.legend()
-    pyplot.savefig(filename)
+def get_error(g, calibration_temp):
+    sim_tank_temp = get_temperatures(g)
+    return sse(sim_tank_temp, calibration_temp)
 
 if __name__ == "__main__":
-    ref_names, ref_data = read_csv_data("calibration_data.csv")
-    ref_temp = ref_data[ref_names.index('T')]
+    calibration_names, calibration_data = read_csv_data("calibration_data.csv")
+    calibration_time = calibration_data[calibration_names.index('time')]
+    calibration_temp = calibration_data[calibration_names.index('T')]
+    start, end = 2500, 7500
 
-    start = 2500
-    end = 7500
-    best_g = min(tqdm(range(start, end + 1)), key=lambda g: get_experiment_error(g, ref_temp))
-    
-    print(f"Best G found: {best_g}")
+    best_g = min(tqdm(range(start, end + 1)), key=lambda x: get_error(x, calibration_temp))
+    # we recalculate here because storing all the T's would be memory intensive
+    temp = get_temperatures(best_g)
+    error = sse(temp, calibration_temp)
 
-    names, data = run_experiment(best_g)
-
-    print(f"SSE: {get_experiment_error(best_g, ref_temp)}")
-
-    plot_experiment((names, data), (ref_names, ref_data), filename=f"comparison_{best_g}.png")
+    plot_experiment(calibration_time, temp, calibration_temp, filename="plot.png")
+    print(f"Best G: {best_g} with SSE: {error}")

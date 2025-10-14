@@ -44,8 +44,7 @@ We added the electrical circuit. A constant voltage source is connected to a cla
 After running the calibration script, the following results were obtained:
 
 ```
-Best G found: 5963
-SSE: 93.66093447779865
+Best G: 5963 with SSE: 93.66093447779865
 ```
 
 <img src="./images/comparison_5963.png" alt="Calibration graph">
