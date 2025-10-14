@@ -1,6 +1,6 @@
 package HeatingSystem
   
-  model HeatingSystemTask1
+  model HydronicSystem
     Modelica.Fluid.Pipes.StaticPipe inlet_pipe(diameter(displayUnit = "mm") = 0.09718, redeclare package Medium = Modelica.Media.Water.StandardWater, length = 38, height_ab = 38) annotation(
       Placement(transformation(origin = {-8, 70}, extent = {{-10, -10}, {10, 10}}, rotation = 90)));
     inner Modelica.Fluid.System system(p_ambient = 1e5, T_ambient = 290.15) annotation(
@@ -41,10 +41,10 @@ package HeatingSystem
     annotation(
       Diagram(coordinateSystem(extent = {{-100, -100}, {200, 200}})),
       Icon(coordinateSystem(extent = {{-100, -100}, {200, 200}})));
-  end HeatingSystemTask1;
+  end HydronicSystem;
 
   model PlantModel
-    extends HeatingSystem.HeatingSystemTask1(tank(use_HeatTransfer = true, redeclare model HeatTransfer = Modelica.Fluid.Vessels.BaseClasses.HeatTransfer.IdealHeatTransfer));
+    extends HeatingSystem.HydronicSystem(tank(use_HeatTransfer = true, redeclare model HeatTransfer = Modelica.Fluid.Vessels.BaseClasses.HeatTransfer.IdealHeatTransfer));
   Modelica.Electrical.Analog.Sources.SignalVoltage voltage_source annotation(
       Placement(transformation(origin = {149, 146}, extent = {{-10, -10}, {10, 10}})));
   Modelica.Blocks.Nonlinear.Limiter voltage_limiter(uMax = 500, uMin = -500) annotation(
