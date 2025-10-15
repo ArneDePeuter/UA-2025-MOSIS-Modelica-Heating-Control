@@ -169,7 +169,7 @@ This is the trace of temperature in the best simulation:
 
 ![](./images/tank_temperature_tuned.png)
 
-This is the trace of tank volume in the best simulation:
+This is the trace of tank volume in the simulation:
 
 ![](./images/tank_volume_tuned.png)
 
