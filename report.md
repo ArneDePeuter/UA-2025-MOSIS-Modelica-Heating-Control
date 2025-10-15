@@ -54,3 +54,18 @@ Best G: 5963 with SSE: 93.66093447779865
 <img src="./images/heat.png" alt="Temperature graph">
 
 The graph above shows the temperature profile. The rate of temperature change decreases over time. This occurs because cooler water continuously flows in from a reservoir at a constant temperature, gradually reducing the temperature difference that drives heat transfer.
+
+# Controller Model Creation
+
+## Task 1: Plant block
+
+Down here you see the plant block with the added inputs and outputs.
+<img src="./images/plant.png" alt="Plant">
+
+The visual syntax was also updated for this block for aesthetic purposes.
+<img src="./images/block.png" alt="Block">
+
+And the tank level connection was done codewise, as mentioned in the assignment: `connect(tank.level, tank_level);`
+
+## Task 2: Bang-bang controller
+
