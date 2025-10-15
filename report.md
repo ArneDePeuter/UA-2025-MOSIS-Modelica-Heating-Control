@@ -155,7 +155,7 @@ This means there is one component in the PID which is overcompensating, I saw th
 This is my implementation of the cost function:
 ```python
 def sum_when_cooler(temperatures: list[float], t_setpoint: float) -> float:
-    return sum(t for t in temperatures if t < t_setpoint)
+    return sum(max(0, t_setpoint - t) for t in temperatures)
 ```
 
 ## Task 2: Tune PID controller
@@ -163,7 +163,7 @@ def sum_when_cooler(temperatures: list[float], t_setpoint: float) -> float:
 For tuning I added multithreading since tuning first took around 1 hour. Now I only have to wait around 10-20 mins.
 
 The best parameters are:
-`Best parameters (Kp, Ki, Kd): (500, 0.1, 33) with score: 209205.72906853489`
+`Best parameters (Kp, Ki, Kd): (500, 0.1, 33) with score: 1811.1852977158128`
 
 This is the trace of temperature in the best simulation:
 
