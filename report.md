@@ -16,11 +16,11 @@ The tank level steadily increases over time.
 
 <img src="./images/outlet_valve_flow.png" alt="Outlet valve flow">
 
-The outlet valve flow increases as the tank fills. This occurs because increasing fluid level raises the pressure, resulting in greater flow. Up until one hour, this behavior is expected. After one hour, the valve closes a bit, reducing the flow.
+The outlet valve flow increases as the tank fills. This occurs because increasing fluid level raises the pressure, resulting in greater flow. Up until one hour, this behaviour is expected. After one hour, the valve closes a bit, reducing the flow.
 
 <img src="./images/valve_opening_signal.png" alt="Valve opening signal">
 
-As shown above, the outlet valve opening decreases after one hour, which matches the expected system behavior.
+As shown above, the outlet valve opening decreases after one hour, which matches the expected system behaviour.
 
 When extending the simulation to four hours, the following error occurred:
 
@@ -29,7 +29,7 @@ Assertion violated: (tank.level <= tank.fluidLevel_max)
 --> "Vessel is overflowing (fluidLevel > fluidLevel_max = 3.0001)"
 ```
 
-This indicates that the tank overflows once it reaches its maximum fluid level. To avoid this, we are going to actively control the pump using a *bang–bang controller*. This controller switches the pump on and off to keep the tank level within a target range: between 80% and 95% of the tank’s capacity. This ensures that the tank neither runs dry nor overflows.
+This indicates that the tank overflows once it reaches its maximum fluid level. To avoid this, we are going to actively control the pump using a *bang-bang controller*. This controller switches the pump on and off to keep the tank level within a target range: between 80% and 95% of the tank’s capacity. This ensures that the tank neither runs dry nor overflows.
 
 ## Task 2: Modelling the Electrical Heating System
 
@@ -59,19 +59,17 @@ The graph above shows the temperature profile. The rate of temperature change de
 
 ## Task 1: Plant block
 
-Down here you see the plant block with the added inputs and outputs.
-<img src="./images/plant.png" alt="Plant">
+Down here you see the plant block with the added inputs and outputs. <img src="./images/plant.png" alt="Plant">
 
-The visual syntax was also updated for this block for aesthetic purposes.
-<img src="./images/block.png" alt="Block">
+The visual syntax was also updated for this block for aesthetic purposes. <img src="./images/block.png" alt="Block">
 
-And the tank level connection was done codewise with an added equation, as mentioned in the assignment:
+And the tank level connection was done code-wise with an added equation, as mentioned in the assignment:
 
 ![alt text](./images/eq.png)
 
 ## Task 2: Bang-bang controller
 
-This is how I implemented the Bang bang controller
+This is how I implemented the Bang-bang controller
 
 ```modelica
 block BangBangController
@@ -103,11 +101,11 @@ I parameterised this controller as a BONUS feature.
 
 #### Simulation
 
-The simulation was now successful. The bang bang controller now perfectly manages the tank level as shown in this graph below:
+The simulation was now successful. The bang-bang controller now perfectly manages the tank level as shown in this graph below:
 
 ![alt text](./images/tank_level_controlled.png)
 
-This is the bang bang controller output graph:
+This is the bang-bang controller output graph:
 
 ![alt text](./images/bang_bang_control.png)
 
@@ -119,11 +117,11 @@ This is the graph of the temperature of the medium in the tank:
 
 ![alt text](./images/tank_temperature_bang_bang.png)
 
-The tanks maximum temperature reached is around 350 Kelvin which is 76.85 degrees celcius. So yes the temperature is unnecessarily high. That is because we have a constant voltage of 450V set.
+The tank’s maximum temperature reached is around 350 Kelvin which is 76.85 degrees Celsius. So yes, the temperature is unnecessarily high. That is because we have a constant voltage of 450 V set.
 
 ---
 
-Extra context: During this task I also changed the Hydronic systems design a bit. Before I had the constant table where the key would represent the time in seconds. Now I think it is cleaner to use the division component. And keep the table key in hours.
+Extra context: During this task I also changed the Hydronic system’s design a bit. Before I had the constant table where the key would represent the time in seconds. Now I think it is cleaner to use the division component and keep the table key in hours.
 
 Which makes this:
 
@@ -139,20 +137,20 @@ This is the PID output:
 
 ![alt text](./images/pid_output.png)
 
-First and foremost we can see it is not an optimal controller because the temperature is not really stable. It even reaches a max temperature of above 350 K which is dangerously hot.
+First and foremost, we can see it is not an optimal controller because the temperature is not really stable. It even reaches a maximum temperature of above 350 K which is dangerously hot.
 
-To look into why, I noticed that the multisum output was getting really really high.
+To look into why, I noticed that the multisum output was getting really high.
 
 ![alt text](./images/multisum.png)
 
-This means there is one component in the PID which is overcompensating, I saw that it was the integrator. Later on we tune this controller model.
-
+This means there is one component in the PID which is overcompensating. I saw that it was the integrator. Later on, we tune this controller model.
 
 # Controller model tuning
 
 ## Task 1: Design of the cost function
 
 This is my implementation of the cost function:
+
 ```python
 def sum_when_cooler(temperatures: list[float], t_setpoint: float) -> float:
     return sum(max(0, t_setpoint - t) for t in temperatures)
@@ -160,7 +158,7 @@ def sum_when_cooler(temperatures: list[float], t_setpoint: float) -> float:
 
 ## Task 2: Tune PID controller
 
-For tuning I added multithreading since tuning first took around 1 hour. Now I only have to wait around 10-20 mins.
+For tuning I added multithreading since tuning first took around 1 hour. Now I only have to wait around 10-20 minutes.
 
 The best parameters are:
 `Best parameters (Kp, Ki, Kd): (500, 0.1, 33) with score: 1811.1852977158128`
@@ -173,11 +171,12 @@ This is the trace of tank volume in the simulation:
 
 ![](./images/tank_volume_tuned.png)
 
-This now makes sense, as you can see after a while the temperature really stabalizes at around 50 degrees celcius!
+This now makes sense, as you can see after a while the temperature really stabilises at around 50 degrees Celsius!
 
 ### Task 3: Stricter cost function
 
 This is the stricter cost function:
+
 ```python
 def sum_abs_diff(temperatures: list[float], t_setpoint: float) -> float:
     return sum(abs(t_setpoint - t) for t in temperatures)
@@ -190,5 +189,4 @@ This is the trace of temperature in the best simulation:
 
 ![](./images/tank_temperature_tuned_strict.png)
 
-This is even better because we now dont have the first temperature spike that we saw in the previous PID.
-
+This is even better because we now don’t have the first temperature spike that we saw in the previous PID.
