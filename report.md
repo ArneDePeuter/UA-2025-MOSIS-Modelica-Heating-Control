@@ -35,7 +35,7 @@ This indicates that the tank overflows once it reaches its maximum fluid level. 
 
 <img src="./images/PlantModel.png" alt="Task 2 system">
 
-We added the electrical circuit. A constant voltage source is connected to a clamp that limits the voltage between -500 V and 500 V. The circuit also includes a ground connection to ensure correctness.
+We added the electrical circuit. A constant voltage source is connected to a clamp that limits the voltage between 0 V and 500 V. The circuit also includes a ground connection to ensure correctness.
 
 # Plant Model Calibration
 
@@ -65,7 +65,84 @@ Down here you see the plant block with the added inputs and outputs.
 The visual syntax was also updated for this block for aesthetic purposes.
 <img src="./images/block.png" alt="Block">
 
-And the tank level connection was done codewise, as mentioned in the assignment: `connect(tank.level, tank_level);`
+And the tank level connection was done codewise with an added equation, as mentioned in the assignment:
+
+![alt text](./images/eq.png)
 
 ## Task 2: Bang-bang controller
 
+This is how I implemented the Bang bang controller
+
+```modelica
+block BangBangController
+  parameter Real maxLevel = 3.0 "Maximum tank level in meters";
+  parameter Real lowerFrac = 0.80 "Turn ON at lowerFrac*maxLevel";
+  parameter Real upperFrac = 0.95 "Turn OFF at upperFrac*maxLevel";
+  parameter Real onSpeed  = 1450 "Pump speed when ON";
+  parameter Real offSpeed = 0    "Pump speed when OFF";
+  
+Modelica.Blocks.Interfaces.RealInput tank_level annotation(
+    Placement(transformation(origin = {-100, 0}, extent = {{-20, -20}, {20, 20}}), iconTransformation(origin = {-80, -2}, extent = {{-20, -20}, {20, 20}})));
+Modelica.Blocks.Interfaces.RealOutput pump_speed annotation(
+    Placement(transformation(origin = {100, 0}, extent = {{-10, -10}, {10, 10}}), iconTransformation(origin = {90, 0}, extent = {{-10, -10}, {10, 10}})));
+
+equation
+  when tank_level <= lowerFrac*maxLevel then
+    pump_speed = onSpeed;
+  elsewhen tank_level >= upperFrac*maxLevel then
+    pump_speed = offSpeed;
+  end when;
+  
+initial equation
+  pump_speed = onSpeed;
+  
+end BangBangController;
+```
+
+I parameterised this controller as a BONUS feature.
+
+#### Simulation
+
+The simulation was now successful. The bang bang controller now perfectly manages the tank level as shown in this graph below:
+
+![alt text](./images/tank_level_controlled.png)
+
+This is the bang bang controller output graph:
+
+![alt text](./images/bang_bang_control.png)
+
+This is the outlet valve opening graph:
+
+<img src="./images/valve_opening_signal.png" alt="Valve opening signal">
+
+This is the graph of the temperature of the medium in the tank:
+
+![alt text](./images/tank_temperature_bang_bang.png)
+
+The tanks maximum temperature reached is around 350 Kelvin which is 76.85 degrees celcius. So yes the temperature is unnecessarily high. That is because we have a constant voltage of 450V set.
+
+---
+
+Extra context: During this task I also changed the Hydronic systems design a bit. Before I had the constant table where the key would represent the time in seconds. Now I think it is cleaner to use the division component. And keep the table key in hours.
+
+Which makes this:
+
+![alt text](./images/div.png)
+
+## Task 3: PID Controller
+
+This is the temperature trace:
+
+![alt text](./images/temp_pid.png)
+
+This is the PID output:
+
+![alt text](./images/pid_output.png)
+
+First and foremost we can see it is not an optimal controller because the temperature is not really stable. It even reaches a max temperature of above 350 K which is dangerously hot.
+
+To look into why, I noticed that the multisum output was getting really really high.
+
+![alt text](./images/multisum.png)
+
+This means there is one component in the PID which is overcompensating, I saw that it was the integrator. Later on we tune this controller model.
