@@ -163,9 +163,9 @@ package HeatingSystem
   end HeatingControlSystem;
 
   block PID
-  parameter Real Kp = 3;
-  parameter Real Ki = 0.5;
-  parameter Real Kd = 0.2;
+  parameter Real Kp = 500;
+  parameter Real Ki = 0;
+  parameter Real Kd = 35;
   
     Modelica.Blocks.Interfaces.RealInput tank_temperature annotation(
       Placement(transformation(origin = {-100, -32}, extent = {{-20, -20}, {20, 20}}), iconTransformation(origin = {-80, 2}, extent = {{-20, -20}, {20, 20}})));

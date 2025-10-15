@@ -146,3 +146,49 @@ To look into why, I noticed that the multisum output was getting really really h
 ![alt text](./images/multisum.png)
 
 This means there is one component in the PID which is overcompensating, I saw that it was the integrator. Later on we tune this controller model.
+
+
+# Controller model tuning
+
+## Task 1: Design of the cost function
+
+This is my implementation of the cost function:
+```python
+def sum_when_cooler(temperatures: list[float], t_setpoint: float) -> float:
+    return sum(t for t in temperatures if t < t_setpoint)
+```
+
+## Task 2: Tune PID controller
+
+For tuning I added multithreading since tuning first took around 1 hour. Now I only have to wait around 10-20 mins.
+
+The best parameters are:
+`Best parameters (Kp, Ki, Kd): (500, 0.1, 33) with score: 209205.72906853489`
+
+This is the trace of temperature in the best simulation:
+
+![](./images/tank_temperature_tuned.png)
+
+This is the trace of tank volume in the best simulation:
+
+![](./images/tank_volume_tuned.png)
+
+This now makes sense, as you can see after a while the temperature really stabalizes at around 50 degrees celcius!
+
+### Task 3: Stricter cost function
+
+This is the stricter cost function:
+```python
+def sum_abs_diff(temperatures: list[float], t_setpoint: float) -> float:
+    return sum(abs(t_setpoint - t) for t in temperatures)
+```
+
+The best parameters are:
+`Best parameters (Kp, Ki, Kd): (500, 0.0, 35) with score: 2741.7896174055213`
+
+This is the trace of temperature in the best simulation:
+
+![](./images/tank_temperature_tuned_strict.png)
+
+This is even better because we now dont have the first temperature spike that we saw in the previous PID.
+
