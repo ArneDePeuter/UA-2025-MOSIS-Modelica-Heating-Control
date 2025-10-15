@@ -69,7 +69,7 @@ def get_temperatures(g):
     return data[names.index('tank.heatTransfer.states[1].T')]
 
 def sum_when_cooler(temperatures: list[float], t_setpoint: float) -> float:
-    return sum(t for t in temperatures if t < t_setpoint)
+    return sum(max(0, t_setpoint - t) for t in temperatures)
 
 def sum_abs_diff(temperatures: list[float], t_setpoint: float) -> float:
     return sum(abs(t_setpoint - t) for t in temperatures)
@@ -91,7 +91,7 @@ if __name__ == "__main__":
     kis = [num/10 for num in range(0, 10+1, 1)]
     kds = range(30, 40+1, 1)
 
-    eval_combo = partial(eval_combo, cost_function=sum_abs_diff)
+    eval_combo = partial(eval_combo, cost_function=sum_when_cooler)
 
     best = (inf, None)
     max_workers = 5
